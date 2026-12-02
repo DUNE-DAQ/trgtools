@@ -12,7 +12,7 @@
 #include "trgtools/OutputFile.hpp"
 
 #include "hdf5libs/HDF5Backend.hpp"
-#include "rawdatafilelibs/BackendFactory.hpp"
+#include "daqdatafilelibs/BackendFactory.hpp"
 #include "trgdataformats/TriggerPrimitive.hpp"
 
 #include "daqdataformats/Fragment.hpp"
@@ -141,10 +141,10 @@ BOOST_AUTO_TEST_CASE(TimeSliceFileWithAGivenLayout)
   const std::string output = dir + "/tpstream.hdf5";
 
   hdf5libs::HDF5FileLayoutParameters layout =
-    hdf5libs::default_file_layout_parameters(rawdatafilelibs::RecordType::kTimeSlice);
+    hdf5libs::default_file_layout_parameters(daqdatafilelibs::RecordType::kTimeSlice);
   layout.digits_for_record_number = 7; // something other than the default
 
-  rawdatafilelibs::FileMetadata metadata;
+  daqdatafilelibs::FileMetadata metadata;
   metadata.run_number = 42;
   metadata.file_index = 3;
   metadata.application_name = "OutputFile_test";
@@ -157,8 +157,8 @@ BOOST_AUTO_TEST_CASE(TimeSliceFileWithAGivenLayout)
     writer->close();
   }
 
-  auto reader = rawdatafilelibs::open_raw_data_file(output);
-  BOOST_REQUIRE(reader->get_record_type() == rawdatafilelibs::RecordType::kTimeSlice);
+  auto reader = daqdatafilelibs::open_raw_data_file(output);
+  BOOST_REQUIRE(reader->get_record_type() == daqdatafilelibs::RecordType::kTimeSlice);
   BOOST_REQUIRE_EQUAL(reader->get_metadata().file_index, 3);
   BOOST_REQUIRE_EQUAL(reader->get_record_ids().size(), 3);
   auto stored_layout =

@@ -12,7 +12,7 @@ namespace dunedaq::trgtools {
 
 uint16_t TAEmulationWorker::m_id_next = 0;
 
-TAEmulationWorker::TAEmulationWorker(std::vector<std::shared_ptr<rawdatafilelibs::RawDataFileReader>> input_files,
+TAEmulationWorker::TAEmulationWorker(std::vector<std::shared_ptr<daqdatafilelibs::RawDataFileReader>> input_files,
                                      nlohmann::json config,
                                      std::pair<uint64_t, uint64_t> sliceid_range,
                                      bool run_parallel,

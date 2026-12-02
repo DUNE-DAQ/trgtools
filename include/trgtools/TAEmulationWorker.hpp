@@ -13,7 +13,7 @@
 #include <fmt/format.h>
 
 #include "daqdataformats/SourceIDGeoIDMap.hpp"
-#include "rawdatafilelibs/RawDataFileReader.hpp"
+#include "daqdatafilelibs/RawDataFileReader.hpp"
 #include "trgdataformats/TriggerPrimitive.hpp"
 #include "triggeralgs/TriggerActivityFactory.hpp"
 #include "triggeralgs/TriggerObjectOverlay.hpp"
@@ -35,7 +35,7 @@ public:
    * @param _run_parallel run each TAMaker (one per SourceID) in parallel
    * @param _quiet quiet down the cout
    */
-  TAEmulationWorker(std::vector<std::shared_ptr<rawdatafilelibs::RawDataFileReader>> _input_files,
+  TAEmulationWorker(std::vector<std::shared_ptr<daqdatafilelibs::RawDataFileReader>> _input_files,
                     nlohmann::json _config,
                     std::pair<uint64_t, uint64_t> _sliceid_range,
                     bool _run_parallel,
@@ -110,7 +110,7 @@ private:
 
 private:
   /// @brief The input files
-  std::vector<std::shared_ptr<rawdatafilelibs::RawDataFileReader>> m_input_files;
+  std::vector<std::shared_ptr<daqdatafilelibs::RawDataFileReader>> m_input_files;
 
   /// @brief configuration for the TA-makers
   nlohmann::json m_configuration;

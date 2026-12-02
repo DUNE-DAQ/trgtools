@@ -11,9 +11,9 @@
 
 #include "daqdataformats/SourceIDGeoIDMap.hpp"
 #include "hdf5libs/HDF5FileLayoutParameters.hpp"
-#include "rawdatafilelibs/FileMetadata.hpp"
-#include "rawdatafilelibs/RawDataFileReader.hpp"
-#include "rawdatafilelibs/RawDataFileWriter.hpp"
+#include "daqdatafilelibs/FileMetadata.hpp"
+#include "daqdatafilelibs/RawDataFileReader.hpp"
+#include "daqdatafilelibs/RawDataFileWriter.hpp"
 
 #include <memory>
 #include <optional>
@@ -42,9 +42,9 @@ check_output_path(const std::string& path, bool overwrite);
  * @brief Creates an HDF5 file of TimeSlices with the given metadata and GeoID map, and the given
  * HDF5 file layout (e.g. the input file's) or else the standard TimeSlice layout.
  */
-std::unique_ptr<rawdatafilelibs::RawDataFileWriter>
+std::unique_ptr<daqdatafilelibs::RawDataFileWriter>
 create_hdf5_timeslice_file(const std::string& path,
-                           rawdatafilelibs::FileMetadata metadata,
+                           daqdatafilelibs::FileMetadata metadata,
                            const daqdataformats::SourceIDGeoIDMap& geo_id_map,
                            const std::optional<hdf5libs::HDF5FileLayoutParameters>& layout = std::nullopt);
 
@@ -53,7 +53,7 @@ create_hdf5_timeslice_file(const std::string& path,
  * file with its input's layout; none for a file read through another backend.
  */
 std::optional<hdf5libs::HDF5FileLayoutParameters>
-hdf5_file_layout(const rawdatafilelibs::RawDataFileReader& reader);
+hdf5_file_layout(const daqdatafilelibs::RawDataFileReader& reader);
 
 } // namespace dunedaq::trgtools
 

@@ -9,7 +9,7 @@
 #include "trgtools/InputFile.hpp"
 
 #include "daqdataformats/FragmentHeader.hpp"
-#include "daqdataformats/RecordIndex.hpp"
+#include "daqdatafilelibs/RecordIndex.hpp"
 
 #include <stdexcept>
 #include <string>
@@ -17,9 +17,9 @@
 namespace dunedaq::trgtools {
 
 void
-check_no_firmware_tps(const rawdatafilelibs::RawDataFileReader& reader)
+check_no_firmware_tps(const daqdatafilelibs::RawDataFileReader& reader)
 {
-  daqdataformats::SourceIDSelector firmware_tps;
+  daqdatafilelibs::SourceIDSelector firmware_tps;
   firmware_tps.fragment_type = daqdataformats::FragmentType::kFW_TriggerPrimitive;
   for (auto const& record_id : reader.get_record_ids()) {
     if (!reader.get_fragment_source_ids(record_id, firmware_tps).empty()) {

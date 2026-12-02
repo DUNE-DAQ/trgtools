@@ -9,7 +9,7 @@
 #ifndef TRGTOOLS_INCLUDE_TRGTOOLS_INPUTFILE_HPP_
 #define TRGTOOLS_INCLUDE_TRGTOOLS_INPUTFILE_HPP_
 
-#include "rawdatafilelibs/RawDataFileReader.hpp"
+#include "daqdatafilelibs/RawDataFileReader.hpp"
 
 namespace dunedaq::trgtools {
 
@@ -19,7 +19,7 @@ namespace dunedaq::trgtools {
  * supported. Only the records' indices are looked at, not the fragment data.
  */
 void
-check_no_firmware_tps(const rawdatafilelibs::RawDataFileReader& reader);
+check_no_firmware_tps(const daqdatafilelibs::RawDataFileReader& reader);
 
 } // namespace dunedaq::trgtools
 

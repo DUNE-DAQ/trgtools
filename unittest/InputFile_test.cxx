@@ -8,9 +8,9 @@
 
 #include "trgtools/InputFile.hpp"
 
-#include "rawdatafilelibs/InMemoryBackend.hpp"
-#include "rawdatafilelibs/RawDataFileReader.hpp"
-#include "rawdatafilelibs/RawDataFileWriter.hpp"
+#include "daqdatafilelibs/InMemoryBackend.hpp"
+#include "daqdatafilelibs/RawDataFileReader.hpp"
+#include "daqdatafilelibs/RawDataFileWriter.hpp"
 
 #include "daqdataformats/Fragment.hpp"
 #include "daqdataformats/SourceIDGeoIDMap.hpp"
@@ -51,22 +51,22 @@ make_timeslice(daqdataformats::timeslice_number_t number, daqdataformats::Fragme
 }
 
 // Writes TimeSlices with the given fragment types (one TimeSlice each, numbered from 1) to an in-memory file
-std::unique_ptr<rawdatafilelibs::RawDataFileReader>
+std::unique_ptr<daqdatafilelibs::RawDataFileReader>
 write_and_open(const std::string& name, const std::vector<daqdataformats::FragmentType>& fragment_types)
 {
-  rawdatafilelibs::FileMetadata metadata;
+  daqdatafilelibs::FileMetadata metadata;
   metadata.run_number = 42;
-  metadata.record_type = rawdatafilelibs::RecordType::kTimeSlice;
-  rawdatafilelibs::RawDataFileWriter writer(
-    std::make_unique<rawdatafilelibs::InMemoryWriterBackend>(), name, metadata, daqdataformats::SourceIDGeoIDMap());
+  metadata.record_type = daqdatafilelibs::RecordType::kTimeSlice;
+  daqdatafilelibs::RawDataFileWriter writer(
+    std::make_unique<daqdatafilelibs::InMemoryWriterBackend>(), name, metadata, daqdataformats::SourceIDGeoIDMap());
   daqdataformats::timeslice_number_t number = 1;
   for (auto fragment_type : fragment_types) {
     writer.write(make_timeslice(number, fragment_type));
     ++number;
   }
   writer.close();
-  return std::make_unique<rawdatafilelibs::RawDataFileReader>(
-    std::make_unique<rawdatafilelibs::InMemoryReaderBackend>(), name);
+  return std::make_unique<daqdatafilelibs::RawDataFileReader>(
+    std::make_unique<daqdatafilelibs::InMemoryReaderBackend>(), name);
 }
 
 } // namespace ""
@@ -75,7 +75,7 @@ BOOST_AUTO_TEST_SUITE(InputFile_test)
 
 BOOST_AUTO_TEST_CASE(TriggerPrimitivesAreFine)
 {
-  rawdatafilelibs::InMemoryStore::instance().clear();
+  daqdatafilelibs::InMemoryStore::instance().clear();
   auto reader = write_and_open(
     "tps.rdfmem", { daqdataformats::FragmentType::kTriggerPrimitive, daqdataformats::FragmentType::kTriggerActivity });
   BOOST_REQUIRE_NO_THROW(trgtools::check_no_firmware_tps(*reader));
@@ -84,7 +84,7 @@ BOOST_AUTO_TEST_CASE(TriggerPrimitivesAreFine)
 // The error names the file and the first record with firmware TPs
 BOOST_AUTO_TEST_CASE(FirmwareTriggerPrimitivesAreRefused)
 {
-  rawdatafilelibs::InMemoryStore::instance().clear();
+  daqdatafilelibs::InMemoryStore::instance().clear();
   auto reader = write_and_open(
     "fw_tps.rdfmem",
     { daqdataformats::FragmentType::kTriggerPrimitive, daqdataformats::FragmentType::kFW_TriggerPrimitive });

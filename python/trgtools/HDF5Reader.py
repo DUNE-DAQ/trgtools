@@ -4,7 +4,7 @@ Generic HDF5Reader class to read and store data.
 import abc
 import warnings
 
-import rawdatafilelibs
+import daqdatafilelibs
 from tqdm import tqdm
 
 
@@ -26,7 +26,7 @@ def check_no_firmware_tps(raw_data_file) -> None:
 
 class HDF5Reader(abc.ABC):
     """
-    Abstract reader class for raw data files (HDF5, or any format rawdatafilelibs reads).
+    Abstract reader class for raw data files (HDF5, or any format daqdatafilelibs reads).
 
     Fragments are identified by keys: (RecordID, SourceID) pairs. Dataset paths are still
     accepted and returned by the deprecated *_fragment_paths methods and by read_fragment(path).
@@ -53,7 +53,7 @@ class HDF5Reader(abc.ABC):
         Returns nothing.
         """
         # Generic loading
-        self._h5_file = rawdatafilelibs.open(filename)
+        self._h5_file = daqdatafilelibs.open(filename)
         self.run_id = self._h5_file.metadata.run_number
         self.file_index = self._h5_file.metadata.file_index
 

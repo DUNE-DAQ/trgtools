@@ -14,8 +14,9 @@
 
 #include "daqdataformats/SourceIDGeoIDMap.hpp"
 #include "hdf5libs/HDF5FileLayoutParameters.hpp"
-#include "rawdatafilelibs/BackendFactory.hpp"
-#include "rawdatafilelibs/RawDataFileReader.hpp"
+#include "daqdatafilelibs/BackendFactory.hpp"
+#include "daqdatafilelibs/RawDataFileReader.hpp"
+#include "daqdatafilelibs/SourceIDGeoIDMapUtils.hpp"
 #include "trgtools/InputFile.hpp"
 #include "trgtools/OutputFile.hpp"
 
@@ -80,7 +81,7 @@ save_fragments(const std::string& _outputfilename,
   layout_params.path_params_list = { params };
 
   // Create pointer to a new output HDF5 file
-  rawdatafilelibs::FileMetadata metadata;
+  daqdatafilelibs::FileMetadata metadata;
   metadata.run_number = _frags.begin()->second[0]->get_run_number();
   metadata.file_index = 0;
   metadata.application_name = "emulate_from_tpstream";
@@ -132,15 +133,15 @@ save_fragments(const std::string& _outputfilename,
  *         ordered by `file_index`.
  * @throws std::runtime_error If any input file is not of type `TimeSlice`.
  */
-std::map<std::string, std::vector<std::shared_ptr<rawdatafilelibs::RawDataFileReader>>>
+std::map<std::string, std::vector<std::shared_ptr<daqdatafilelibs::RawDataFileReader>>>
 sort_files_per_writer(const std::vector<std::string>& _files)
 {
-  std::map<std::string, std::vector<std::shared_ptr<rawdatafilelibs::RawDataFileReader>>> files_sorted;
+  std::map<std::string, std::vector<std::shared_ptr<daqdatafilelibs::RawDataFileReader>>> files_sorted;
 
   // Put files into per-writer app groups
   for (const std::string& file : _files) {
-    std::shared_ptr<rawdatafilelibs::RawDataFileReader> fl = rawdatafilelibs::open_raw_data_file(file);
-    if (fl->get_record_type() != rawdatafilelibs::RecordType::kTimeSlice) {
+    std::shared_ptr<daqdatafilelibs::RawDataFileReader> fl = daqdatafilelibs::open_raw_data_file(file);
+    if (fl->get_record_type() != daqdatafilelibs::RecordType::kTimeSlice) {
       throw std::runtime_error(fmt::format("ERROR: input file '{}' not of type 'TimeSlice'", file));
     }
     trgtools::check_no_firmware_tps(*fl);
@@ -159,8 +160,8 @@ sort_files_per_writer(const std::vector<std::string>& _files)
     // Sort w.r.t. file index attribute
     std::sort(vec_files.begin(),
               vec_files.end(),
-              [](const std::shared_ptr<rawdatafilelibs::RawDataFileReader>& a,
-                 const std::shared_ptr<rawdatafilelibs::RawDataFileReader>& b) {
+              [](const std::shared_ptr<daqdatafilelibs::RawDataFileReader>& a,
+                 const std::shared_ptr<daqdatafilelibs::RawDataFileReader>& b) {
                 return a->get_metadata().file_index < b->get_metadata().file_index;
               });
   }
@@ -190,7 +191,7 @@ sort_files_per_writer(const std::vector<std::string>& _files)
  */
 std::pair<uint64_t, uint64_t>
 get_available_slice_id_range(
-  const std::map<std::string, std::vector<std::shared_ptr<rawdatafilelibs::RawDataFileReader>>>& _files,
+  const std::map<std::string, std::vector<std::shared_ptr<daqdatafilelibs::RawDataFileReader>>>& _files,
   bool _quiet)
 {
   if (_files.empty()) {
@@ -348,7 +349,7 @@ main(int argc, char const* argv[])
   }
 
   // Sort the files into a map writer_id::vector<HDF5>
-  std::map<std::string, std::vector<std::shared_ptr<rawdatafilelibs::RawDataFileReader>>> sorted_files =
+  std::map<std::string, std::vector<std::shared_ptr<daqdatafilelibs::RawDataFileReader>>> sorted_files =
     sort_files_per_writer(opts.input_files);
 
   // Get the available record_id range
@@ -427,7 +428,7 @@ main(int argc, char const* argv[])
   // their TAs to our vector when ready.
   // The input files' stored GeoID maps, merged (the first map wins for a SourceID), in the encoded
   // form since stored data may break the one-SourceID-per-GeoID rule
-  daqdataformats::SourceIDGeoIDMap::encoded_map_t encoded_geoid_map;
+  daqdatafilelibs::encoded_geo_id_map_t encoded_geoid_map;
   for (const auto& handler : ta_emu_workers) {
     // Wait for all TAs to be made
     handler->wait_to_complete_work();
@@ -437,10 +438,10 @@ main(int argc, char const* argv[])
     append_frags(std::move(handler->get_frags()));
 
     // Get and merge the source ID map
-    auto map = handler->get_sourceid_geoid_map().to_encoded();
+    auto map = daqdatafilelibs::geo_id_map_to_encoded(handler->get_sourceid_geoid_map());
     encoded_geoid_map.insert(map.begin(), map.end());
   }
-  auto sourceid_geoid_map = daqdataformats::SourceIDGeoIDMap::from_encoded(encoded_geoid_map);
+  auto sourceid_geoid_map = daqdatafilelibs::geo_id_map_from_encoded(encoded_geoid_map);
 
   // Sort the TAs in each slice before pushing them into the TCMaker
   size_t n_tas = 0;

@@ -11,8 +11,8 @@
 #include <fmt/format.h>
 
 #include "detchannelmaps/TPCChannelMap.hpp"
-#include "rawdatafilelibs/BackendFactory.hpp"
-#include "rawdatafilelibs/RawDataFileReader.hpp"
+#include "daqdatafilelibs/BackendFactory.hpp"
+#include "daqdatafilelibs/RawDataFileReader.hpp"
 #include "trgdataformats/TriggerPrimitive.hpp"
 #include "trgtools/InputFile.hpp"
 #include "trgtools/OutputFile.hpp"
@@ -26,8 +26,8 @@ class TimeSliceProcessor
 {
 private:
   /* data */
-  std::unique_ptr<rawdatafilelibs::RawDataFileReader> m_input_file;
-  std::unique_ptr<rawdatafilelibs::RawDataFileWriter> m_output_file;
+  std::unique_ptr<daqdatafilelibs::RawDataFileReader> m_input_file;
+  std::unique_ptr<daqdatafilelibs::RawDataFileWriter> m_output_file;
 
   void open_files(std::string input_path, std::string output_path, bool overwrite);
   void close_files();
@@ -62,9 +62,9 @@ void
 TimeSliceProcessor::open_files(std::string input_path, std::string output_path, bool overwrite)
 {
   // Open input file
-  m_input_file = rawdatafilelibs::open_raw_data_file(input_path);
+  m_input_file = daqdatafilelibs::open_raw_data_file(input_path);
 
-  if (m_input_file->get_record_type() != rawdatafilelibs::RecordType::kTimeSlice) {
+  if (m_input_file->get_record_type() != daqdatafilelibs::RecordType::kTimeSlice) {
     fmt::print("ERROR: input file '{}' not of type 'TimeSlice'\n", input_path);
     throw std::runtime_error(fmt::format("ERROR: input file '{}' not of type 'TimeSlice'", input_path));
   }
@@ -79,7 +79,7 @@ TimeSliceProcessor::open_files(std::string input_path, std::string output_path, 
 
   if (!output_path.empty()) {
     // For HDF5, the output keeps the input's file layout
-    rawdatafilelibs::FileMetadata output_metadata;
+    daqdatafilelibs::FileMetadata output_metadata;
     output_metadata.run_number = run_number;
     output_metadata.file_index = file_index;
     output_metadata.application_name = application_name;

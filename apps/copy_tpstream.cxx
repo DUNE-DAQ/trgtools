@@ -9,8 +9,8 @@
 #include "trgtools/OutputFile.hpp"
 
 #include "ers/Issue.hpp"
-#include "rawdatafilelibs/BackendFactory.hpp"
-#include "rawdatafilelibs/RawDataFileReader.hpp"
+#include "daqdatafilelibs/BackendFactory.hpp"
+#include "daqdatafilelibs/RawDataFileReader.hpp"
 
 #include <iostream>
 #include <memory>
@@ -41,16 +41,16 @@ main(int argc, char const* argv[])
 
   fmt::print("TPStream file: {}\n", input_file_path);
 
-  std::unique_ptr<rawdatafilelibs::RawDataFileReader> input_file;
+  std::unique_ptr<daqdatafilelibs::RawDataFileReader> input_file;
   try {
-    input_file = rawdatafilelibs::open_raw_data_file(input_file_path);
+    input_file = daqdatafilelibs::open_raw_data_file(input_file_path);
   } catch (const ers::Issue& e) {
     fmt::print("ERROR: failed to open input file '{}'\n", input_file_path);
     std::cerr << e.what() << '\n';
     exit(-1);
   }
 
-  if (input_file->get_record_type() != rawdatafilelibs::RecordType::kTimeSlice) {
+  if (input_file->get_record_type() != daqdatafilelibs::RecordType::kTimeSlice) {
     fmt::print("ERROR: input file '{}' not of type 'TimeSlice'\n", input_file_path);
     exit(-1);
   }
@@ -68,14 +68,14 @@ main(int argc, char const* argv[])
              input_metadata.application_name);
 
   // the copy keeps the input's metadata (but gets its own creation time) and, for HDF5, its file layout
-  rawdatafilelibs::FileMetadata output_metadata = input_metadata;
+  daqdatafilelibs::FileMetadata output_metadata = input_metadata;
   output_metadata.creation_timestamp_ms = 0;
   output_metadata.closing_timestamp_ms = 0;
   output_metadata.recovery_timestamp_ms = 0;
   output_metadata.stats = {};
   auto layout = trgtools::hdf5_file_layout(*input_file);
 
-  std::unique_ptr<rawdatafilelibs::RawDataFileWriter> output_file;
+  std::unique_ptr<daqdatafilelibs::RawDataFileWriter> output_file;
   try {
     trgtools::prepare_output_path(output_file_path, overwrite);
     output_file =

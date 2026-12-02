@@ -21,7 +21,7 @@ namespace dunedaq::trgtools {
 void
 check_output_path(const std::string& path, bool overwrite)
 {
-  const std::string inprogress_path = path + rawdatafilelibs::RawDataFileWriter::s_default_inprogress_suffix;
+  const std::string inprogress_path = path + daqdatafilelibs::RawDataFileWriter::s_default_inprogress_suffix;
   if (std::filesystem::exists(inprogress_path)) {
     throw std::runtime_error("an unfinished output file " + inprogress_path +
                              " exists (left by a crash, or still being written); it is never removed automatically: "
@@ -41,21 +41,21 @@ prepare_output_path(const std::string& path, bool overwrite)
   }
 }
 
-std::unique_ptr<rawdatafilelibs::RawDataFileWriter>
+std::unique_ptr<daqdatafilelibs::RawDataFileWriter>
 create_hdf5_timeslice_file(const std::string& path,
-                           rawdatafilelibs::FileMetadata metadata,
+                           daqdatafilelibs::FileMetadata metadata,
                            const daqdataformats::SourceIDGeoIDMap& geo_id_map,
                            const std::optional<hdf5libs::HDF5FileLayoutParameters>& layout)
 {
-  metadata.record_type = rawdatafilelibs::RecordType::kTimeSlice;
+  metadata.record_type = daqdatafilelibs::RecordType::kTimeSlice;
   hdf5libs::HDF5WriterOptions options;
   options.file_layout_parameters = layout;
-  return std::make_unique<rawdatafilelibs::RawDataFileWriter>(
+  return std::make_unique<daqdatafilelibs::RawDataFileWriter>(
     std::make_unique<hdf5libs::HDF5WriterBackend>(options), path, metadata, geo_id_map);
 }
 
 std::optional<hdf5libs::HDF5FileLayoutParameters>
-hdf5_file_layout(const rawdatafilelibs::RawDataFileReader& reader)
+hdf5_file_layout(const daqdatafilelibs::RawDataFileReader& reader)
 {
   auto const* hdf5_backend =
     dynamic_cast<const hdf5libs::HDF5ReaderBackend*>(&reader.get_backend()); // NOLINT(runtime/rtti)

@@ -22,8 +22,8 @@
 #include <stdexcept>
 
 #include "daqdataformats/RecordID.hpp"
-#include "rawdatafilelibs/BackendFactory.hpp"
-#include "rawdatafilelibs/RawDataFileReader.hpp"
+#include "daqdatafilelibs/BackendFactory.hpp"
+#include "daqdatafilelibs/RawDataFileReader.hpp"
 #include "trgdataformats/TriggerPrimitive.hpp"
 #include "trgtools/InputFile.hpp"
 #include "triggeralgs/HorizontalMuon/TAMakerHorizontalMuonAlgorithm.hpp"
@@ -34,7 +34,7 @@ using namespace dunedaq;
 class RawDataFileHandle
 {
 private:
-  std::unique_ptr<rawdatafilelibs::RawDataFileReader> m_file;
+  std::unique_ptr<daqdatafilelibs::RawDataFileReader> m_file;
 
 public:
   explicit RawDataFileHandle(const std::string& path);
@@ -43,7 +43,7 @@ public:
 
 RawDataFileHandle::RawDataFileHandle(const std::string& path)
 {
-  m_file = rawdatafilelibs::open_raw_data_file(path);
+  m_file = daqdatafilelibs::open_raw_data_file(path);
 }
 
 RawDataFileHandle::~RawDataFileHandle() {}
@@ -139,10 +139,10 @@ main(int argc, char* argv[])
   fmt::print("TPStream file: {}\n", input_file);
 
   // Pointer to DD hdf5 file
-  std::unique_ptr<rawdatafilelibs::RawDataFileReader> tpstream_file;
+  std::unique_ptr<daqdatafilelibs::RawDataFileReader> tpstream_file;
 
   try {
-    tpstream_file = rawdatafilelibs::open_raw_data_file(input_file);
+    tpstream_file = daqdatafilelibs::open_raw_data_file(input_file);
   } catch (const ers::Issue& e) {
     std::cout << ">>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ERROR <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<" << std::endl;
     std::cerr << e.what() << '\n';
@@ -159,7 +159,7 @@ main(int argc, char* argv[])
   fmt::print("{} opened\n", input_file);
 
   // Check the record type
-  fmt::print("  File type: {}\n", rawdatafilelibs::record_type_to_string(tpstream_file->get_record_type()));
+  fmt::print("  File type: {}\n", daqdatafilelibs::record_type_to_string(tpstream_file->get_record_type()));
 
   // Extract the list of timeslices in the file
   auto const& records = tpstream_file->get_record_ids();
