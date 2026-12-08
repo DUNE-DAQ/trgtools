@@ -9,11 +9,11 @@
 #ifndef TRGTOOLS_INCLUDE_TRGTOOLS_OUTPUTFILE_HPP_
 #define TRGTOOLS_INCLUDE_TRGTOOLS_OUTPUTFILE_HPP_
 
-#include "daqdataformats/SourceIDGeoIDMap.hpp"
-#include "hdf5libs/HDF5FileLayoutParameters.hpp"
 #include "daqdatafilelibs/FileMetadata.hpp"
 #include "daqdatafilelibs/RawDataFileReader.hpp"
 #include "daqdatafilelibs/RawDataFileWriter.hpp"
+#include "daqdataformats/SourceIDGeoIDMap.hpp"
+#include "hdf5libs/HDF5FileLayoutParameters.hpp"
 
 #include <memory>
 #include <optional>

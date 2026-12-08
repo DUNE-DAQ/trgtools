@@ -1,26 +1,26 @@
+#include "trgtools/InputFile.hpp"
+#include "trgtools/OutputFile.hpp"
 #include "trgtools/TAEmulationWorker.hpp"
 #include "trgtools/TCEmulationUnit.hpp"
+
+#include "daqdatafilelibs/BackendFactory.hpp"
+#include "daqdatafilelibs/RawDataFileReader.hpp"
+#include "daqdatafilelibs/SourceIDGeoIDMapUtils.hpp"
+#include "daqdataformats/SourceIDGeoIDMap.hpp"
+#include "hdf5libs/HDF5FileLayoutParameters.hpp"
+#include "triggeralgs/TriggerCandidateFactory.hpp"
 
 #include "CLI/App.hpp"
 #include "CLI/Config.hpp"
 #include "CLI/Formatter.hpp"
 
-#include <filesystem>
 #include <fmt/chrono.h>
 #include <fmt/core.h>
 #include <fmt/format.h>
+
+#include <filesystem>
 #include <optional>
 #include <utility>
-
-#include "daqdataformats/SourceIDGeoIDMap.hpp"
-#include "hdf5libs/HDF5FileLayoutParameters.hpp"
-#include "daqdatafilelibs/BackendFactory.hpp"
-#include "daqdatafilelibs/RawDataFileReader.hpp"
-#include "daqdatafilelibs/SourceIDGeoIDMapUtils.hpp"
-#include "trgtools/InputFile.hpp"
-#include "trgtools/OutputFile.hpp"
-
-#include "triggeralgs/TriggerCandidateFactory.hpp"
 
 //-----------------------------------------------------------------------------
 

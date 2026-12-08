@@ -8,6 +8,15 @@
  * received with this code.
  */
 
+#include "trgtools/InputFile.hpp"
+
+#include "daqdatafilelibs/BackendFactory.hpp"
+#include "daqdatafilelibs/RawDataFileReader.hpp"
+#include "daqdataformats/RecordID.hpp"
+#include "trgdataformats/TriggerPrimitive.hpp"
+#include "triggeralgs/HorizontalMuon/TAMakerHorizontalMuonAlgorithm.hpp"
+#include "triggeralgs/TriggerObjectOverlay.hpp"
+
 #include "CLI/App.hpp"
 #include "CLI/Config.hpp"
 #include "CLI/Formatter.hpp"
@@ -21,33 +30,7 @@
 #include <set>
 #include <stdexcept>
 
-#include "daqdataformats/RecordID.hpp"
-#include "daqdatafilelibs/BackendFactory.hpp"
-#include "daqdatafilelibs/RawDataFileReader.hpp"
-#include "trgdataformats/TriggerPrimitive.hpp"
-#include "trgtools/InputFile.hpp"
-#include "triggeralgs/HorizontalMuon/TAMakerHorizontalMuonAlgorithm.hpp"
-#include "triggeralgs/TriggerObjectOverlay.hpp"
-
 using namespace dunedaq;
-
-class RawDataFileHandle
-{
-private:
-  std::unique_ptr<daqdatafilelibs::RawDataFileReader> m_file;
-
-public:
-  explicit RawDataFileHandle(const std::string& path);
-  ~RawDataFileHandle();
-};
-
-RawDataFileHandle::RawDataFileHandle(const std::string& path)
-{
-  m_file = daqdatafilelibs::open_raw_data_file(path);
-}
-
-RawDataFileHandle::~RawDataFileHandle() {}
-//-----
 
 template<>
 struct fmt::formatter<dunedaq::daqdataformats::SourceID>
@@ -152,7 +135,7 @@ main(int argc, char* argv[])
   try {
     trgtools::check_no_firmware_tps(*tpstream_file);
   } catch (const std::runtime_error& e) {
-    std::cerr << "ERROR: " << e.what() << '\n';
+    fmt::print(stderr, "ERROR: {}\n", e.what());
     exit(-1);
   }
 

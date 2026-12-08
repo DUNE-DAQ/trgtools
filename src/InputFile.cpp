@@ -8,8 +8,8 @@
 
 #include "trgtools/InputFile.hpp"
 
-#include "daqdataformats/FragmentHeader.hpp"
 #include "daqdatafilelibs/RecordIndex.hpp"
+#include "daqdataformats/FragmentHeader.hpp"
 
 #include <stdexcept>
 #include <string>

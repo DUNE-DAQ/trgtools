@@ -11,12 +11,11 @@
 
 #include "trgtools/OutputFile.hpp"
 
-#include "hdf5libs/HDF5Backend.hpp"
 #include "daqdatafilelibs/BackendFactory.hpp"
-#include "trgdataformats/TriggerPrimitive.hpp"
-
 #include "daqdataformats/Fragment.hpp"
 #include "daqdataformats/TimeSlice.hpp"
+#include "hdf5libs/HDF5Backend.hpp"
+#include "trgdataformats/TriggerPrimitive.hpp"
 
 #define BOOST_TEST_MODULE OutputFile_test // NOLINT
 
@@ -162,6 +161,7 @@ BOOST_AUTO_TEST_CASE(TimeSliceFileWithAGivenLayout)
   BOOST_REQUIRE_EQUAL(reader->get_metadata().file_index, 3);
   BOOST_REQUIRE_EQUAL(reader->get_record_ids().size(), 3);
   auto stored_layout =
+    // NOLINTNEXTLINE(runtime/rtti)
     dynamic_cast<hdf5libs::HDF5ReaderBackend&>(reader->get_backend()).get_file_layout().get_file_layout_params();
   BOOST_REQUIRE_EQUAL(stored_layout.to_json().dump(), layout.to_json().dump());
 

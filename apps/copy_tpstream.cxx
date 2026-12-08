@@ -1,16 +1,16 @@
+#include "trgtools/InputFile.hpp"
+#include "trgtools/OutputFile.hpp"
+
+#include "daqdatafilelibs/BackendFactory.hpp"
+#include "daqdatafilelibs/RawDataFileReader.hpp"
+#include "ers/Issue.hpp"
+
 #include "CLI/App.hpp"
 #include "CLI/Config.hpp"
 #include "CLI/Formatter.hpp"
 
 #include <fmt/core.h>
 #include <fmt/format.h>
-
-#include "trgtools/InputFile.hpp"
-#include "trgtools/OutputFile.hpp"
-
-#include "ers/Issue.hpp"
-#include "daqdatafilelibs/BackendFactory.hpp"
-#include "daqdatafilelibs/RawDataFileReader.hpp"
 
 #include <iostream>
 #include <memory>

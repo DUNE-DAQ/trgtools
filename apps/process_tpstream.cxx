@@ -1,24 +1,25 @@
+#include "trgtools/InputFile.hpp"
+#include "trgtools/OutputFile.hpp"
 #include "trgtools/TAEmulationUnit.hpp"
 #include "trgtools/TCEmulationUnit.hpp"
+
+#include "daqdatafilelibs/BackendFactory.hpp"
+#include "daqdatafilelibs/RawDataFileReader.hpp"
+#include "detchannelmaps/TPCChannelMap.hpp"
+#include "trgdataformats/TriggerPrimitive.hpp"
+#include "triggeralgs/TriggerActivityFactory.hpp"
+#include "triggeralgs/TriggerCandidateFactory.hpp"
+#include "triggeralgs/TriggerObjectOverlay.hpp"
 
 #include "CLI/App.hpp"
 #include "CLI/Config.hpp"
 #include "CLI/Formatter.hpp"
 
-#include <filesystem>
 #include <fmt/chrono.h>
 #include <fmt/core.h>
 #include <fmt/format.h>
 
-#include "detchannelmaps/TPCChannelMap.hpp"
-#include "daqdatafilelibs/BackendFactory.hpp"
-#include "daqdatafilelibs/RawDataFileReader.hpp"
-#include "trgdataformats/TriggerPrimitive.hpp"
-#include "trgtools/InputFile.hpp"
-#include "trgtools/OutputFile.hpp"
-#include "triggeralgs/TriggerActivityFactory.hpp"
-#include "triggeralgs/TriggerCandidateFactory.hpp"
-#include "triggeralgs/TriggerObjectOverlay.hpp"
+#include <filesystem>
 
 using namespace dunedaq;
 

@@ -3,20 +3,21 @@
 
 #include "trgtools/TAEmulationUnit.hpp"
 
+#include "daqdatafilelibs/RawDataFileReader.hpp"
+#include "daqdataformats/SourceIDGeoIDMap.hpp"
+#include "trgdataformats/TriggerPrimitive.hpp"
+#include "triggeralgs/TriggerActivityFactory.hpp"
+#include "triggeralgs/TriggerObjectOverlay.hpp"
+
 #include "CLI/App.hpp"
 #include "CLI/Config.hpp"
 #include "CLI/Formatter.hpp"
 
-#include <filesystem>
 #include <fmt/chrono.h>
 #include <fmt/core.h>
 #include <fmt/format.h>
 
-#include "daqdataformats/SourceIDGeoIDMap.hpp"
-#include "daqdatafilelibs/RawDataFileReader.hpp"
-#include "trgdataformats/TriggerPrimitive.hpp"
-#include "triggeralgs/TriggerActivityFactory.hpp"
-#include "triggeralgs/TriggerObjectOverlay.hpp"
+#include <filesystem>
 
 namespace dunedaq::trgtools {
 
