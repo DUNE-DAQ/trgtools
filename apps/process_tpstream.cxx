@@ -1,21 +1,25 @@
+#include "trgtools/InputFile.hpp"
+#include "trgtools/OutputFile.hpp"
 #include "trgtools/TAEmulationUnit.hpp"
 #include "trgtools/TCEmulationUnit.hpp"
+
+#include "daqdatafilelibs/BackendFactory.hpp"
+#include "daqdatafilelibs/RawDataFileReader.hpp"
+#include "detchannelmaps/TPCChannelMap.hpp"
+#include "trgdataformats/TriggerPrimitive.hpp"
+#include "triggeralgs/TriggerActivityFactory.hpp"
+#include "triggeralgs/TriggerCandidateFactory.hpp"
+#include "triggeralgs/TriggerObjectOverlay.hpp"
 
 #include "CLI/App.hpp"
 #include "CLI/Config.hpp"
 #include "CLI/Formatter.hpp"
 
-#include <filesystem>
 #include <fmt/chrono.h>
 #include <fmt/core.h>
 #include <fmt/format.h>
 
-#include "detchannelmaps/TPCChannelMap.hpp"
-#include "hdf5libs/HDF5RawDataFile.hpp"
-#include "trgdataformats/TriggerPrimitive.hpp"
-#include "triggeralgs/TriggerActivityFactory.hpp"
-#include "triggeralgs/TriggerCandidateFactory.hpp"
-#include "triggeralgs/TriggerObjectOverlay.hpp"
+#include <filesystem>
 
 using namespace dunedaq;
 
@@ -23,10 +27,10 @@ class TimeSliceProcessor
 {
 private:
   /* data */
-  std::unique_ptr<hdf5libs::HDF5RawDataFile> m_input_file;
-  std::unique_ptr<hdf5libs::HDF5RawDataFile> m_output_file;
+  std::unique_ptr<daqdatafilelibs::RawDataFileReader> m_input_file;
+  std::unique_ptr<daqdatafilelibs::RawDataFileWriter> m_output_file;
 
-  void open_files(std::string input_path, std::string output_path);
+  void open_files(std::string input_path, std::string output_path, bool overwrite);
   void close_files();
 
   void process(daqdataformats::TimeSlice& tls);
@@ -35,7 +39,7 @@ private:
   std::function<void(daqdataformats::TimeSlice&)> m_processor;
 
 public:
-  TimeSliceProcessor(std::string input_path, std::string output_path);
+  TimeSliceProcessor(std::string input_path, std::string output_path, bool overwrite = false);
   ~TimeSliceProcessor();
 
   void set_processor(std::function<void(daqdataformats::TimeSlice&)> processor);
@@ -43,9 +47,9 @@ public:
 };
 
 //-----------------------------------------------------------------------------
-TimeSliceProcessor::TimeSliceProcessor(std::string input_path, std::string output_path)
+TimeSliceProcessor::TimeSliceProcessor(std::string input_path, std::string output_path, bool overwrite)
 {
-  this->open_files(input_path, output_path);
+  this->open_files(input_path, output_path, overwrite);
 }
 
 //-----------------------------------------------------------------------------
@@ -56,31 +60,34 @@ TimeSliceProcessor::~TimeSliceProcessor()
 
 //-----------------------------------------------------------------------------
 void
-TimeSliceProcessor::open_files(std::string input_path, std::string output_path)
+TimeSliceProcessor::open_files(std::string input_path, std::string output_path, bool overwrite)
 {
   // Open input file
-  m_input_file = std::make_unique<hdf5libs::HDF5RawDataFile>(input_path);
+  m_input_file = daqdatafilelibs::open_raw_data_file(input_path);
 
-  if (!m_input_file->is_timeslice_type()) {
+  if (m_input_file->get_record_type() != daqdatafilelibs::RecordType::kTimeSlice) {
     fmt::print("ERROR: input file '{}' not of type 'TimeSlice'\n", input_path);
     throw std::runtime_error(fmt::format("ERROR: input file '{}' not of type 'TimeSlice'", input_path));
   }
+  trgtools::check_no_firmware_tps(*m_input_file);
 
-  auto run_number = m_input_file->get_attribute<daqdataformats::run_number_t>("run_number");
-  auto file_index = m_input_file->get_attribute<size_t>("file_index");
-  auto application_name = m_input_file->get_attribute<std::string>("application_name");
+  auto const& input_metadata = m_input_file->get_metadata();
+  auto run_number = input_metadata.run_number;
+  auto file_index = input_metadata.file_index;
+  auto application_name = input_metadata.application_name;
 
   fmt::print("Run Number: {}\nFile Index: {}\nApp name: '{}'\n", run_number, file_index, application_name);
 
   if (!output_path.empty()) {
-    // Open output file
-    m_output_file = std::make_unique<hdf5libs::HDF5RawDataFile>(
-      output_path,
-      m_input_file->get_attribute<daqdataformats::run_number_t>("run_number"),
-      m_input_file->get_attribute<size_t>("file_index"),
-      m_input_file->get_attribute<std::string>("application_name"),
-      m_input_file->get_file_layout().get_file_layout_params(),
-      m_input_file->get_srcid_geoid_map());
+    // For HDF5, the output keeps the input's file layout
+    daqdatafilelibs::FileMetadata output_metadata;
+    output_metadata.run_number = run_number;
+    output_metadata.file_index = file_index;
+    output_metadata.application_name = application_name;
+    auto layout = trgtools::hdf5_file_layout(*m_input_file);
+    trgtools::prepare_output_path(output_path, overwrite);
+    m_output_file =
+      trgtools::create_hdf5_timeslice_file(output_path, output_metadata, m_input_file->get_geo_id_map(), layout);
   }
 }
 
@@ -88,7 +95,9 @@ TimeSliceProcessor::open_files(std::string input_path, std::string output_path)
 void
 TimeSliceProcessor::close_files()
 {
-  // Do something?
+  if (m_output_file) {
+    m_output_file->close();
+  }
 }
 
 //-----------------------------------------------------------------------------
@@ -112,7 +121,7 @@ TimeSliceProcessor::loop(uint64_t num_records, uint64_t offset, bool quiet)
 {
 
   // Replace with a record selection?
-  auto records = m_input_file->get_all_record_ids();
+  auto const& records = m_input_file->get_record_ids();
 
   if (!num_records) {
     num_records = (records.size() - offset);
@@ -129,7 +138,7 @@ TimeSliceProcessor::loop(uint64_t num_records, uint64_t offset, bool quiet)
     }
 
     if (!quiet)
-      fmt::print("\n-- Processing TSL {}:{}\n\n", rid.first, rid.second);
+      fmt::print("\n-- Processing TSL {}:{}\n\n", rid.number, rid.sequence);
     auto tsl = m_input_file->get_timeslice(rid);
     // Or filter on a selection here using a lambda?
 
@@ -144,7 +153,7 @@ TimeSliceProcessor::loop(uint64_t num_records, uint64_t offset, bool quiet)
 
     ++i_rec;
     if (!quiet)
-      fmt::print("\n-- Finished TSL {}:{}\n\n", rid.first, rid.second);
+      fmt::print("\n-- Finished TSL {}:{}\n\n", rid.number, rid.sequence);
   }
 }
 
@@ -160,6 +169,11 @@ main(int argc, char const* argv[])
   app.add_option("-i", input_file_path, "Input TPStream file path")->required();
   std::string output_file_path;
   app.add_option("-o", output_file_path, "Output TPStream file path");
+  bool overwrite = false;
+  app.add_flag("--overwrite",
+               overwrite,
+               "Replace the output file if it exists: it is deleted before the new one is written. An unfinished "
+               "<output>.writing file is never replaced");
   std::string channel_map_name = "VDColdboxTPCChannelMap";
   app.add_option("-m", channel_map_name, "Detector Channel Map");
   std::string config_name;
@@ -178,8 +192,6 @@ main(int argc, char const* argv[])
 
   if (!quiet)
     fmt::print("TPStream file: {}\n", input_file_path);
-
-  TimeSliceProcessor rp(input_file_path, output_file_path);
 
   // TP source id (subsystem)
   auto tp_subsystem_requirement = daqdataformats::SourceID::Subsystem::kTrigger;
@@ -224,6 +236,10 @@ main(int argc, char const* argv[])
       (output_path.parent_path() / ("tc_timings_" + output_path.stem().string() + ".csv")).string());
     tc_emulator->write_csv_header("Time Diffs");
   }
+
+  // Opened after the configuration is read, so that a bad configuration fails before anything is
+  // deleted or an unfinished output file is left behind
+  TimeSliceProcessor rp(input_file_path, output_file_path, overwrite);
 
   // Generic filter hook
   std::function<bool(const trgdataformats::TriggerPrimitive&)> tp_filter;
@@ -351,8 +367,12 @@ main(int argc, char const* argv[])
         fmt::print("\tTC Time Process: {} ns.\n", tc_diff);
       }
 
-      // Shares the same frag_hdr.
-      tc_frag->set_header_fields(frag_hdr);
+      // The TA's header, but a SourceID of its own (TA id + 10000, as in emulate_from_tpstream): two
+      // fragments of a record must not share a SourceID
+      daqdataformats::FragmentHeader tc_frag_hdr = frag_hdr;
+      tc_frag_hdr.element_id =
+        daqdataformats::SourceID{ daqdataformats::SourceID::Subsystem::kTrigger, frag_hdr.element_id.id + 10000 };
+      tc_frag->set_header_fields(tc_frag_hdr);
       tc_frag->set_type(daqdataformats::FragmentType::kTriggerCandidate);
 
       tsl.add_fragment(std::move(tc_frag));
